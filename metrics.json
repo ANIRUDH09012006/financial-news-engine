@@ -595,7 +595,7 @@
       "stored": 13797,
       "seconds": 6.978625131000001
     },
-    "tests": 11,
+    "tests": 12,
     "dashboard_smoke": "Loaded actual local FNSPID database, then filtered visible results to macro.",
     "fiqa_retrieval": {
       "source_sha256": "32c7df99ed21252fdfb2cf3f5673502a8d245ee0c44c4a133570d92ce2b3ad02",
@@ -619,6 +619,25 @@
       "index_load_and_build_seconds": 102.32490448599998,
       "query_encoding_and_search_seconds": 0.7586107010000092,
       "top1_judged_evidence_rate": 0.71
+    },
+    "financebench_rag": {
+      "source_sha256": "a5a2aa673e573e55675fc3c0f9aa38c1cf59d2abc91edb077534f71f10a71877",
+      "seed": 42,
+      "questions": 30,
+      "evidence_chunks": 221,
+      "top2_annotated_evidence_hit_rate": 0.7666666666666667,
+      "combined_seconds": 44.92284977699995,
+      "protocol": "reduced evidence-excerpt corpus; normalized exact answer match and token F1, no human correctness claims",
+      "scores": {
+        "no_context": {
+          "exact_match": 0.0,
+          "token_f1": 0.0771307976632816
+        },
+        "rag": {
+          "exact_match": 0.0,
+          "token_f1": 0.05402267332546917
+        }
+      }
     }
   }
 }

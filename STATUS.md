@@ -16,3 +16,4 @@
 | FAISS exact index and retrieval metric regression checks | PASS | Included in 11 tests; public data benchmark separate |
 | Public BEIR FiQA semantic retrieval | PASS | 100 held-out questions, 2,777 candidate documents |
 | CPU FinBERT target-sentiment adaptation | PASS | Two epochs; fixed comparison on 407 held-out FinEntity mentions |
+| Local LangChain FLAN generation | PASS (execution and measured evaluation) | Independent 30-question FinanceBench evidence-pool comparison |

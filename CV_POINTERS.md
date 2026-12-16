@@ -1,6 +1,6 @@
 # Financial News Intelligence Engine
 
-**Implemented stack:** Python, SQLite, scikit-learn, TF-IDF, logistic regression, CPU PyTorch, Hugging Face Transformers, FinBERT, MiniLM, FAISS, Streamlit. [Repository](https://github.com/ANIRUDH09012006/financial-news-engine) · [Benchmark evidence](VALIDATION_REPORT.md)
+**Implemented stack:** Python, SQLite, scikit-learn, TF-IDF, logistic regression, CPU PyTorch, Hugging Face Transformers, FinBERT, MiniLM, FAISS, LangChain, FLAN-T5, Streamlit. [Repository](https://github.com/ANIRUDH09012006/financial-news-engine) · [Benchmark evidence](VALIDATION_REPORT.md)
 
 - Processed 80,000 distinct public news records in 104.0 seconds by streaming, deduplicating and enriching FNSPID into SQLite.
 - Improved Recall@10 from 50.54% to 78.75% on 100 held-out FiQA queries using MiniLM embeddings and an exact FAISS index.

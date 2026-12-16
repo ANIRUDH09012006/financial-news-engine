@@ -34,7 +34,7 @@ FinBERT improved macro F1 by **31.03 percentage points** over the TF-IDF cosine 
 - **FinEntity target-conditioned sentiment:** TF-IDF logistic regression obtained 72.97% accuracy and 68.44% macro F1 on 407 gold entity mentions with the target span supplied. This is not end-to-end sentiment on predicted spans.
 - **MultiFin headline topics:** 80.05% accuracy and 79.86% macro F1 across six categories on 386 English headlines after removing 118 overlaps with training. TF-IDF logistic model classification took 0.005s on the test batch. Fixed official train/test partitions with exact-only overlap removal.
 - **Incremental ingest:** Appended 13,797 unique records from 15,000 source rows in 8.21s; replay appended 0 in 6.98s and preserved 13,797 stored rows. This incremental benchmark is separate from the 80,000-record original run.
-- **Tests:** 11 regression tests passed. Separate Streamlit AppTest loaded the real local database and verified macro-topic filtering.
+- **Tests:** 12 regression tests passed. Separate Streamlit AppTest loaded the real local database and verified macro-topic filtering.
 - [Advanced command and source guide](ADVANCED_REPRODUCTION.md). No financial return or trading claim.
 
 ### BEIR FiQA retrieval
@@ -51,3 +51,9 @@ Trained the last encoder block, pooler and classifier (7,680,771 parameters) for
 | Two-epoch adaptation | 80.84% | 79.45% | 82.06% | 80.44% | 55.42 s |
 
 Macro F1 improved by 13.24 percentage points. Comparisons and splits are fixed; exact paragraph groups reduce leakage but near-duplicate articles and pretraining overlap are not ruled out. The test supplies gold entity spans and does not imply end-to-end company sentiment accuracy.
+
+### Local LangChain + FLAN RAG
+
+Evaluated 30 fixed FinanceBench questions using a reduced pool of 221 evidence excerpts, MiniLM/FAISS top-2 search and FLAN-T5-small on CPU. Top-2 contained a labeled evidence chunk for 76.67% of questions. Retrieval-augmented generation achieved **0.00% normalized answer exact match** and 5.40% mean token F1 versus 0.00% exact match and 7.71% token F1 without context. Two protocols completed together in 44.92 s including local initialization and indexing. These strict automatic scores are not human semantic grading; candidate evidence IDs are not verified citations of individual model claims. This is an evidence-excerpt pool, not complete source filings. No live trading, profitability or stock prediction claim.
+
+The small generator failed to reproduce any benchmark answer exactly and did not improve token F1. Treat the implementation as a tested RAG baseline, not a reliable financial assistant.

@@ -42,3 +42,15 @@ HF_HUB_OFFLINE=1 python -m src.retrieval data/raw/fiqa.zip data/raw/minilm --que
 ```
 
 The exact FAISS inner-product index searches normalized MiniLM embeddings. A fixed seed selects 100 judged questions and a reduced candidate corpus containing all their judged positive documents plus 2,500 random distractors; neither the query set nor qrels are used for model fitting. Results are not comparable to full-corpus BEIR leaderboards. The top citation's binary relevance is not a generated-answer correctness score.
+
+## Local generation check on finance questions
+
+For the optional local LangChain experiment install `langchain-core==1.9.5` and `sentencepiece==0.2.3`. Fetch [FinanceBench's open sample](https://raw.githubusercontent.com/patronus-ai/financebench/main/data/financebench_open_source.jsonl) to `data/raw/financebench.jsonl`. Download the official [FLAN-T5-small checkpoints/tokenizer files](https://huggingface.co/google/flan-t5-small) to `data/raw/flan`: `config.json`, `tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.json`, `spiece.model`, and `model.safetensors`.
+
+```bash
+HF_HUB_OFFLINE=1 LANGCHAIN_TRACING_V2=false python -m src.rag_benchmark \
+  data/raw/financebench.jsonl data/raw/minilm data/raw/flan --questions 30 \
+  > outputs/runs/rag-advanced.json
+```
+
+The chain gets its two candidate excerpts from FAISS and gives them to local FLAN, preserving candidate source IDs separately. Evaluation samples 30 author-labeled questions and builds an evidence pool from answer evidence for all selected questions plus evidence from 40 distractor records. Reference answers are used only in scoring. This is an evidence-excerpt protocol and normalization-based exact/token matching—not the original full-filing FinanceBench setup or human semantic grading. Data and models stay local.

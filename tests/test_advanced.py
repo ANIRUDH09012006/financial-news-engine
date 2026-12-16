@@ -41,3 +41,19 @@ def test_faiss_index_returns_document_identity_and_order():
     result=index.search(["bank query"],k=2)[0]
     assert [x["id"] for x in result]==["first","second"]
     assert result[0]["score"]==1.0
+
+
+def test_rag_preserves_citations_and_numeric_units():
+    import pytest
+    pytest.importorskip("langchain_core")
+    from src.rag_benchmark import answer_scores,build_chain
+    class Search:
+        def search(self,queries,k):
+            assert queries==["Revenue?"] and k==2
+            return [[{"id":"doc-1","text":"Revenue was $3 million."}]]
+    def generate(q,hits):
+        return {"answer":"$3 million","candidate_sources":[one["id"] for one in hits]}
+    assert build_chain(Search(),generate).invoke("Revenue?")["candidate_sources"]==["doc-1"]
+    assert answer_scores("$3.5 million","$3.5 million.")==(1.,1.)
+    assert answer_scores("$3.5 million","$3.5 billion")[0]==0.
+    assert answer_scores("-3.5%","3.5%")[0]==0.
