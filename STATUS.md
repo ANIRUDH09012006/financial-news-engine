@@ -8,3 +8,9 @@
 | PhraseBank training and external SEntFiN evaluation | PASS | `metrics.json` and `VALIDATION_REPORT.md` |
 | CPU FinBERT and classical baseline comparison | PASS | `metrics.json` and `benchmark_results.csv` |
 | Independent topic/entity labels and UI smoke test | Deferred | `UPGRADE_BACKLOG.md` |
+
+| Advanced FinEntity span and known-target sentiment | PASS | 194 held-out paragraphs; see JSON/report |
+| English MultiFin topic classifier | PASS | 386 held-out headlines; see JSON/report |
+| Incremental replay + dashboard | PASS | 15,000 FNSPID source rows and Streamlit AppTest |
+
+| FAISS exact index and retrieval metric regression checks | PASS | Included in 11 tests; public data benchmark separate |

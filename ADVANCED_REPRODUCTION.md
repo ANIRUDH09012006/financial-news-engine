@@ -1,0 +1,44 @@
+# Reproduce the advanced Financial News runs
+
+The original 80,000 FNSPID corpus run and 1,200 SEntFiN sentiment evaluation remain documented in [REPRODUCE_BENCHMARK.md](REPRODUCE_BENCHMARK.md). The new studies use separate benchmarks; scores were not merged across datasets. Install Python 3.12, the CPU torch wheel and requirements in the original guide, and add `pyarrow`, `faiss-cpu` and `streamlit` for the optional stages. No models or research text are redistributed.
+
+## Financial entities and target sentiment
+
+Download the authors' [FinEntity.json](https://huggingface.co/datasets/yixuantt/FinEntity/resolve/main/FinEntity.json) (Tang et al., EMNLP 2023). Prepare the existing ProsusAI FinBERT safetensors directory as described in the original guide. Run:
+
+```bash
+HF_HUB_OFFLINE=1 python -m src.finentity data/raw/FinEntity.json --finbert data/raw/finbert --max-train 640 --epochs 2 --threads 2 > outputs/runs/finentity-advanced.json
+```
+
+A normalized exact-paragraph grouping keeps matching paragraphs together in a fixed seed-42 split. Token features + logistic BIO predicts character spans, evaluated by exact span match. TF-IDF sentiment conditions on a known target's surrounding text. FinBERT additionally fine-tunes its last encoder block, pooler and classifier at a fixed learning rate and compares to the unchanged checkpoint on the same held-out mentions. Pass `--checkpoint outputs/runs/entity-model` to save the adapted weights locally. These entity annotations are not a company-only corpus, and the sentiment test supplies gold spans; neither establishes end-to-end company sentiment accuracy.
+
+## Financial headline topics
+
+Use the [MultiFin](https://aclanthology.org/2023.findings-eacl.66/) public noncommercial data, distributed as parquet in the [dataset viewer](https://huggingface.co/datasets/awinml/MultiFin). Download the train and test files from configuration `all_languages_highlevel` as `data/raw/multi-train.parquet` and `data/raw/multi-test.parquet`. Then:
+
+```bash
+python -m src.topic_benchmark data/raw/multi-train.parquet data/raw/multi-test.parquet --model-out outputs/runs/topic.joblib > outputs/runs/topic-advanced.json
+```
+
+Only English rows are used. Conflicting duplicate labels are discarded within each partition, and normalized cross-split matches are removed from test. The benchmark compares TF-IDF logistic regression to a majority baseline; no claim about other languages or independently labeled whole articles.
+
+## Incremental local ingestion and dashboard
+
+Run twice on the same original bounded 768 MiB FNSPID prefix:
+
+```bash
+python -m src.incremental data/raw/fnspid-768MiB.prefix outputs/runs/incremental.sqlite --limit 15000
+python -m streamlit run app.py --server.address 127.0.0.1
+```
+
+Use a fresh SQLite filename the first time. The second run may update wall-clock timings but must not duplicate previously stored rows. Exact normalized title or URL conflicts are ignored transactionally. URL fragments are stripped; syndicated rewrites, equivalent query parameters, and remote feed polling are out of scope. The dashboard reads the existing benchmark JSON and lets you explore the incremental database by topic or title.
+
+## Dense retrieval and independent judgments
+
+Download the [BEIR FiQA archive](https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/fiqa.zip) and save it as `data/raw/fiqa.zip`. Check archive completeness with `unzip -tq`; do not benchmark a truncated download. Download `config.json`, `tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.json`, `vocab.txt`, and `model.safetensors` from the [all-MiniLM-L6-v2 model](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) into `data/raw/minilm`.
+
+```bash
+HF_HUB_OFFLINE=1 python -m src.retrieval data/raw/fiqa.zip data/raw/minilm --questions 100 --distractors 2500 --threads 2 > outputs/runs/retrieval-advanced.json
+```
+
+The exact FAISS inner-product index searches normalized MiniLM embeddings. A fixed seed selects 100 judged questions and a reduced candidate corpus containing all their judged positive documents plus 2,500 random distractors; neither the query set nor qrels are used for model fitting. Results are not comparable to full-corpus BEIR leaderboards. The top citation's binary relevance is not a generated-answer correctness score.

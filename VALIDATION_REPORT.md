@@ -27,3 +27,12 @@ FinBERT improved macro F1 by **31.03 percentage points** over the TF-IDF cosine 
 - CPU: AMD EPYC 9V74, capped at 4 compute threads, Linux, Python 3.12.16, scikit-learn 1.8.0, PyTorch 2.7.1+cpu, Transformers 4.51.3.
 - End-to-end process peak RSS: **874.5 MiB**, including CPU FinBERT and corpus stages.
 - [Reproduction and source credits](REPRODUCE_BENCHMARK.md) · [Complete JSON including input hashes, class supports and confusion matrices](metrics.json) · [Metric CSV](benchmark_results.csv)
+
+## Advanced benchmarks
+
+- **FinEntity NER:** 63.92% exact-span precision, 85.75% recall and 73.24% F1 across 194 held-out paragraphs. Predicted 546 spans; 349/407 gold spans were recovered exactly. CPU inference 0.173s. These are financial entities, not exclusively company names.
+- **FinEntity target-conditioned sentiment:** TF-IDF logistic regression obtained 72.97% accuracy and 68.44% macro F1 on 407 gold entity mentions with the target span supplied. This is not end-to-end sentiment on predicted spans.
+- **MultiFin headline topics:** 80.05% accuracy and 79.86% macro F1 across six categories on 386 English headlines after removing 118 overlaps with training. TF-IDF logistic model classification took 0.005s on the test batch. Fixed official train/test partitions with exact-only overlap removal.
+- **Incremental ingest:** Appended 13,797 unique records from 15,000 source rows in 8.21s; replay appended 0 in 6.98s and preserved 13,797 stored rows. This incremental benchmark is separate from the 80,000-record original run.
+- **Tests:** 11 regression tests passed. Separate Streamlit AppTest loaded the real local database and verified macro-topic filtering.
+- [Advanced command and source guide](ADVANCED_REPRODUCTION.md). No financial return or trading claim.

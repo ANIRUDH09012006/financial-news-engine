@@ -1,10 +1,10 @@
 # Financial News Intelligence Engine
 
-**Implemented stack:** Python, SQLite, scikit-learn, TF-IDF, logistic regression, cosine nearest neighbors, PyTorch CPU, Hugging Face Transformers, FinBERT. [Repository](https://github.com/ANIRUDH09012006/financial-news-engine) · [Benchmark evidence](VALIDATION_REPORT.md)
+**Implemented stack:** Python, SQLite, scikit-learn, TF-IDF, logistic regression, CPU PyTorch, Hugging Face Transformers, FinBERT, Streamlit. [Repository](https://github.com/ANIRUDH09012006/financial-news-engine) · [Benchmark evidence](VALIDATION_REPORT.md)
 
-- Processed 80,000 distinct public financial news records in 104.0 seconds by streaming and deduplicating FNSPID into 512-record SQLite batches.
-- Verified 80,000 linked topic and sentiment outputs with 0 SQLite foreign-key violations using a batched enrichment pipeline.
-- Achieved 71.40% macro precision and 70.58% accuracy on 1,200 independently labeled headlines using offline CPU FinBERT.
-- Improved headline macro F1 by 31.03 percentage points over a TF-IDF cosine baseline by evaluating FinBERT on the same held-out sample.
+- Processed 80,000 distinct public news records in 104.0 seconds by streaming, deduplicating and enriching FNSPID into SQLite.
+- Achieved 70.87% macro F1 on 1,200 independently labeled headlines by evaluating pretrained FinBERT on CPU.
+- Recovered 349 of 407 human-labeled financial entities with 73.24% exact-span F1 using BIO token classification.
+- Reached 79.86% macro F1 across six financial topics on 386 held-out English headlines using TF-IDF logistic regression.
 
-**Scope:** The public corpus and independent gold headline benchmark are separate. No accuracy claim is made across the full FNSPID corpus, mixed-entity headlines, full article sentiment, or company/topic annotations.
+Each bullet uses a separate benchmark where specified. No claim about full-article sentiment accuracy, trading outcomes, or accuracy across the full corpus.
