@@ -36,3 +36,7 @@ FinBERT improved macro F1 by **31.03 percentage points** over the TF-IDF cosine 
 - **Incremental ingest:** Appended 13,797 unique records from 15,000 source rows in 8.21s; replay appended 0 in 6.98s and preserved 13,797 stored rows. This incremental benchmark is separate from the 80,000-record original run.
 - **Tests:** 11 regression tests passed. Separate Streamlit AppTest loaded the real local database and verified macro-topic filtering.
 - [Advanced command and source guide](ADVANCED_REPRODUCTION.md). No financial return or trading claim.
+
+### BEIR FiQA retrieval
+
+On 100 fixed test queries and 2,777 candidate documents, dense MiniLM + FAISS obtained **78.75% Recall@10, 0.7736 MRR@10 and 0.7105 nDCG@10** versus TF-IDF cosine at 50.54%, 0.5293 and 0.4397. Query encoding plus exact FAISS search took 0.76 s for 100 queries, after 102.32 s model load and index build (two CPU threads). The 277 judged positive documents and 2,500 random distractors form a reduced benchmark, not the full BEIR corpus. Human labels assess evidence relevance, not answer correctness.

@@ -14,3 +14,4 @@
 | Incremental replay + dashboard | PASS | 15,000 FNSPID source rows and Streamlit AppTest |
 
 | FAISS exact index and retrieval metric regression checks | PASS | Included in 11 tests; public data benchmark separate |
+| Public BEIR FiQA semantic retrieval | PASS | 100 held-out questions, 2,777 candidate documents |
