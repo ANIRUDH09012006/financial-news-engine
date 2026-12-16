@@ -1,11 +1,10 @@
-# Financial News Intelligence Engine — CV pointers
+# Financial News Intelligence Engine
 
-**Title:** Financial News Intelligence Engine
+**Implemented stack:** Python, SQLite, scikit-learn, TF-IDF, logistic regression, cosine nearest neighbors, PyTorch CPU, Hugging Face Transformers, FinBERT. [Repository](https://github.com/ANIRUDH09012006/financial-news-engine) · [Benchmark evidence](VALIDATION_REPORT.md)
 
-**Description:** Built a local financial-news ingestion and enrichment pipeline combining SQLite, entity matching, topic rules and classical sentiment modeling.
+- Processed 80,000 distinct public financial news records in 104.0 seconds by streaming and deduplicating FNSPID into 512-record SQLite batches.
+- Verified 80,000 linked topic and sentiment outputs with 0 SQLite foreign-key violations using a batched enrichment pipeline.
+- Achieved 71.40% macro precision and 70.58% accuracy on 1,200 independently labeled headlines using offline CPU FinBERT.
+- Improved headline macro F1 by 31.03 percentage points over a TF-IDF cosine baseline by evaluating FinBERT on the same held-out sample.
 
-- Processed 6 distinct fixture news records end to end into SQLite predictions by deduplicating normalized content and enriching each article with company, topic and sentiment outputs.
-- Achieved measured fixture sentiment macro-F1 and balanced evaluation through TF-IDF n-grams plus logistic regression trained on labeled sentences; public-corpus performance is not yet claimed.
-- Implemented bounded article ingestion, deterministic topic classification and alias evidence capture with 4 passing tests.
-
-**Stack:** Python 3.11, pandas, NumPy, scikit-learn, SQLite, TF-IDF, Logistic Regression, PyTorch/Transformers integration pending execution, Streamlit/Plotly.
+**Scope:** The public corpus and independent gold headline benchmark are separate. No accuracy claim is made across the full FNSPID corpus, mixed-entity headlines, full article sentiment, or company/topic annotations.

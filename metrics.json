@@ -1,1 +1,282 @@
-{"mode":"fixture","distinct_articles":6,"pipeline_tests":4,"accuracy":0.8333333333333334,"balanced_accuracy":0.6666666666666666,"macro_precision":0.5833333333333334,"macro_recall":0.6666666666666666,"macro_f1":0.6190476190476191,"public_corpus_metrics":null,"finbert_comparison":null,"status":"PARTIAL"}
+{
+  "mode": "public_data",
+  "seed": 42,
+  "inputs": {
+    "phrasebank": {
+      "path": "data/raw/fpb.zip",
+      "sha256": "0e1a06c4900fdae46091d031068601e3773ba067c7cecb5b0da1dcba5ce989a6"
+    },
+    "sentfin": {
+      "path": "data/raw/sentfin.csv",
+      "sha256": "570af7ba58f724f3fcc414dd5ba80da5b1a3b342134d76c6ebdf53a32c54a92f"
+    },
+    "news": {
+      "path": "data/raw/fnspid-768MiB.prefix",
+      "sha256": "8fa2d8f964dbc7e2506fd351cfc3c36355fa3af3b8be6feb0832705e1c378df8"
+    },
+    "finbert": {
+      "tokenizer_config.json": "ffc7913f6084b138dad68de5a0c2f0ee25ac983709260901e01f53be5796b9d9",
+      "special_tokens_map.json": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+      "model.safetensors": "e5897858ff819aad7629b96ce521ae5477952d03634ef5dd30ed2d76357a9f00",
+      "config.json": "f6449ddda85eb726207a40be59c0cd3bd4b142ccb27298d5e45f9ae3396b1abe"
+    }
+  },
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "sklearn": "1.8.0",
+    "threads": 4,
+    "pre_run_git_head": "8905bf12c989b55fac5c26f481fe19f9633d54d2",
+    "peak_rss_mib": 874.5
+  },
+  "sentiment": {
+    "training_source": "Financial PhraseBank 75% agreement",
+    "train_n": 3447,
+    "train_conflicting_normalized_groups_excluded": 0,
+    "test_source": "SEntFiN 1.0, only consistently labeled headlines",
+    "test_mixed_or_invalid_excluded_rows": 1239,
+    "test_conflicting_normalized_groups_excluded": 8,
+    "test_exact_normalized_full_phrasebank_overlap_excluded": 0,
+    "eligible_test_n": 9446,
+    "test_n": 1200,
+    "training_histogram": {
+      "negative": 420,
+      "neutral": 2140,
+      "positive": 887
+    },
+    "test_histogram": {
+      "negative": 343,
+      "neutral": 432,
+      "positive": 425
+    },
+    "metrics": {
+      "majority": {
+        "n": 1200,
+        "accuracy": 0.36,
+        "macro_precision": 0.12,
+        "macro_recall": 0.3333333333333333,
+        "macro_f1": 0.17647058823529413,
+        "per_class": {
+          "negative": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "n": 343
+          },
+          "neutral": {
+            "precision": 0.36,
+            "recall": 1.0,
+            "f1": 0.5294117647058824,
+            "n": 432
+          },
+          "positive": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "n": 425
+          }
+        },
+        "confusion_matrix_gold_rows_pred_columns": [
+          [
+            0,
+            343,
+            0
+          ],
+          [
+            0,
+            432,
+            0
+          ],
+          [
+            0,
+            425,
+            0
+          ]
+        ],
+        "fit_seconds": 0.0007842420000088168,
+        "predict_seconds": 0.006304999000008138
+      },
+      "tfidf_cosine_1nn": {
+        "n": 1200,
+        "accuracy": 0.42916666666666664,
+        "macro_precision": 0.42478914880327023,
+        "macro_recall": 0.4194695073796715,
+        "macro_f1": 0.3984170030511494,
+        "per_class": {
+          "negative": {
+            "precision": 0.4046692607003891,
+            "recall": 0.3032069970845481,
+            "f1": 0.3466666666666667,
+            "n": 343
+          },
+          "neutral": {
+            "precision": 0.43679775280898875,
+            "recall": 0.7199074074074074,
+            "f1": 0.5437062937062938,
+            "n": 432
+          },
+          "positive": {
+            "precision": 0.4329004329004329,
+            "recall": 0.23529411764705882,
+            "f1": 0.3048780487804878,
+            "n": 425
+          }
+        },
+        "confusion_matrix_gold_rows_pred_columns": [
+          [
+            104,
+            183,
+            56
+          ],
+          [
+            46,
+            311,
+            75
+          ],
+          [
+            107,
+            218,
+            100
+          ]
+        ],
+        "fit_seconds": 0.14614926699999842,
+        "predict_seconds": 0.11970850000000155
+      },
+      "tfidf_logistic_regression": {
+        "n": 1200,
+        "accuracy": 0.4075,
+        "macro_precision": 0.6298051249806355,
+        "macro_recall": 0.38064197636726643,
+        "macro_f1": 0.2809483003214109,
+        "per_class": {
+          "negative": {
+            "precision": 0.8666666666666667,
+            "recall": 0.037900874635568516,
+            "f1": 0.07262569832402235,
+            "n": 343
+          },
+          "neutral": {
+            "precision": 0.3822992700729927,
+            "recall": 0.9699074074074074,
+            "f1": 0.5484293193717278,
+            "n": 432
+          },
+          "positive": {
+            "precision": 0.6404494382022472,
+            "recall": 0.13411764705882354,
+            "f1": 0.22178988326848248,
+            "n": 425
+          }
+        },
+        "confusion_matrix_gold_rows_pred_columns": [
+          [
+            13,
+            311,
+            19
+          ],
+          [
+            0,
+            419,
+            13
+          ],
+          [
+            2,
+            366,
+            57
+          ]
+        ],
+        "fit_seconds": 0.23890235499999335,
+        "predict_seconds": 0.02130542999998397
+      },
+      "prosus_finbert": {
+        "n": 1200,
+        "accuracy": 0.7058333333333333,
+        "macro_precision": 0.7139699024100773,
+        "macro_recall": 0.7087117968880673,
+        "macro_f1": 0.7086853786280946,
+        "per_class": {
+          "negative": {
+            "precision": 0.7308781869688386,
+            "recall": 0.7521865889212828,
+            "f1": 0.7413793103448276,
+            "n": 343
+          },
+          "neutral": {
+            "precision": 0.6400817995910021,
+            "recall": 0.7245370370370371,
+            "f1": 0.6796959826275787,
+            "n": 432
+          },
+          "positive": {
+            "precision": 0.770949720670391,
+            "recall": 0.6494117647058824,
+            "f1": 0.7049808429118773,
+            "n": 425
+          }
+        },
+        "confusion_matrix_gold_rows_pred_columns": [
+          [
+            258,
+            67,
+            18
+          ],
+          [
+            55,
+            313,
+            64
+          ],
+          [
+            40,
+            109,
+            276
+          ]
+        ],
+        "load_and_predict_seconds": 38.41714188399999
+      }
+    }
+  },
+  "corpus": {
+    "source_rows": 107968,
+    "valid": 80000,
+    "invalid": 0,
+    "duplicate": 27968,
+    "truncated": 5658,
+    "full_text": 80000,
+    "headline": 0,
+    "rows_stored_with_predictions": 80000,
+    "foreign_key_violations": 0,
+    "target_n": 80000,
+    "target_reached": true,
+    "seconds": 103.96182027200001,
+    "records_per_second": 769.5132673773159,
+    "group_histograms": {
+      "topic": {
+        "earnings": 57028,
+        "macro": 547,
+        "markets": 18270,
+        "mergers": 2200,
+        "other": 1955
+      },
+      "sentiment": {
+        "negative": 1129,
+        "neutral": 44460,
+        "positive": 34411
+      }
+    },
+    "column_names": [
+      "Unnamed: 0",
+      "Date",
+      "Article_title",
+      "Stock_symbol",
+      "Url",
+      "Publisher",
+      "Author",
+      "Article",
+      "Lsa_summary",
+      "Luhn_summary",
+      "Textrank_summary",
+      "Lexrank_summary"
+    ]
+  }
+}

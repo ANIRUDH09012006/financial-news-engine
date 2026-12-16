@@ -1,7 +1,6 @@
 from __future__ import annotations
 import csv, hashlib, re, unicodedata
 from pathlib import Path
-import pandas as pd
 
 def normalize(value: str | None) -> str:
     return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", value or "")).strip()

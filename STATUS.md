@@ -1,5 +1,10 @@
-# Status
+# Progress tracker
 
-Fixture ingestion, SQLite schema, alias matching, deterministic topic rules, and train-only TF-IDF sentiment model implemented. Public FNSPID and Financial PhraseBank data stages remain BLOCKED until independently acquired and licensed.
-
-Fixture end-to-end CLI, SQLite predictions, enrichment artifacts, local dashboard, and mandatory CPU FinBERT integration module added. Classical TF-IDF and transformer evaluation comparison is implemented at module level; model download/execution remains pending. Public FNSPID/PhraseBank stages remain blocked until acquired and license-checked.
+| Gate | State | Evidence |
+| --- | --- | --- |
+| Offline fixture ingestion and SQLite/alias/topic/sentiment core | PASS | `python -m src.cli fixture` |
+| Benchmark regression suite | PASS | Seven tests, including deduplication and SQLite foreign-key checks |
+| Public FNSPID ingestion and enrichment | PASS | `metrics.json` and `VALIDATION_REPORT.md` |
+| PhraseBank training and external SEntFiN evaluation | PASS | `metrics.json` and `VALIDATION_REPORT.md` |
+| CPU FinBERT and classical baseline comparison | PASS | `metrics.json` and `benchmark_results.csv` |
+| Independent topic/entity labels and UI smoke test | Deferred | `UPGRADE_BACKLOG.md` |

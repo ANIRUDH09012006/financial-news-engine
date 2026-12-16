@@ -1,6 +1,8 @@
 # Financial News Intelligence Engine
 **Implementation specification v1.0 · Project 02 · repository: financial-news-engine**
 
+> Latest reproducible public-data benchmark: see [validation report](VALIDATION_REPORT.md), [machine-readable metrics](metrics.json), and [CV evidence](CV_POINTERS.md). The build specification below remains as design context.
+
 > Coding model: implement the defined pipeline, not a stock-price predictor or paid LLM wrapper. This is a build specification, not an already measured result.
 
 ## 1. Mind map and aim

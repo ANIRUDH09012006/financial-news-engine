@@ -1,0 +1,7 @@
+# Python 3.12 benchmark environment; install the CPU-only torch wheel separately.
+numpy==2.5.5
+scikit-learn==1.8.0
+transformers==4.51.3
+safetensors==0.8.0
+pytest==9.2.0
+scipy==1.17.0

@@ -1,9 +1,5 @@
-metric,value,unit,mode
-distinct_articles,6,count,fixture
-accuracy,0.8333333333333334,score,fixture
-macro_precision,0.5833333333333334,score,fixture
-macro_recall,0.6666666666666666,score,fixture
-macro_f1,0.6190476190476191,score,fixture
-pipeline_tests,4,count,fixture
-public_corpus_metrics,,blocked,public_data
-finbert_comparison,,blocked,model_download
+model,n,accuracy,macro_precision,macro_recall,macro_f1
+majority,1200,0.36,0.12,0.3333333333333333,0.17647058823529413
+tfidf_cosine_1nn,1200,0.42916666666666664,0.42478914880327023,0.4194695073796715,0.3984170030511494
+tfidf_logistic_regression,1200,0.4075,0.6298051249806355,0.38064197636726643,0.2809483003214109
+prosus_finbert,1200,0.7058333333333333,0.7139699024100773,0.7087117968880673,0.7086853786280946

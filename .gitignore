@@ -1,3 +1,6 @@
 .venv/
 __pycache__/
 outputs/runs/*
+data/raw/
+models/
+.pytest_cache/
