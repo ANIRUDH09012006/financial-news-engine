@@ -1,0 +1,1 @@
+{"mode":"fixture","distinct_articles":6,"pipeline_tests":4,"accuracy":0.8333333333333334,"balanced_accuracy":0.6666666666666666,"macro_precision":0.5833333333333334,"macro_recall":0.6666666666666666,"macro_f1":0.6190476190476191,"public_corpus_metrics":null,"finbert_comparison":null,"status":"PARTIAL"}
