@@ -1,0 +1,9 @@
+metric,value,unit,mode
+distinct_articles,6,count,fixture
+accuracy,0.8333333333333334,score,fixture
+macro_precision,0.5833333333333334,score,fixture
+macro_recall,0.6666666666666666,score,fixture
+macro_f1,0.6190476190476191,score,fixture
+pipeline_tests,4,count,fixture
+public_corpus_metrics,,blocked,public_data
+finbert_comparison,,blocked,model_download
