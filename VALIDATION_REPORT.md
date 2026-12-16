@@ -40,3 +40,14 @@ FinBERT improved macro F1 by **31.03 percentage points** over the TF-IDF cosine 
 ### BEIR FiQA retrieval
 
 On 100 fixed test queries and 2,777 candidate documents, dense MiniLM + FAISS obtained **78.75% Recall@10, 0.7736 MRR@10 and 0.7105 nDCG@10** versus TF-IDF cosine at 50.54%, 0.5293 and 0.4397. Query encoding plus exact FAISS search took 0.76 s for 100 queries, after 102.32 s model load and index build (two CPU threads). The 277 judged positive documents and 2,500 random distractors form a reduced benchmark, not the full BEIR corpus. Human labels assess evidence relevance, not answer correctness.
+
+### CPU FinBERT last-layer adaptation
+
+Trained the last encoder block, pooler and classifier (7,680,771 parameters) for two fixed epochs on 640 known-target training mentions. The fit took 259.77 seconds on two CPU threads. The holdout uses 407 gold mentions from separate normalized-paragraph groups (194 held-out paragraphs), not the original SEntFiN external headline task. On the same held-out mentions, original FinBERT versus adapted FinBERT:
+
+| Model | Accuracy | Macro precision | Macro recall | Macro F1 | Inference on 407 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original checkpoint | 66.58% | 69.47% | 76.41% | 67.21% | 51.95 s |
+| Two-epoch adaptation | 80.84% | 79.45% | 82.06% | 80.44% | 55.42 s |
+
+Macro F1 improved by 13.24 percentage points. Comparisons and splits are fixed; exact paragraph groups reduce leakage but near-duplicate articles and pretraining overlap are not ruled out. The test supplies gold entity spans and does not imply end-to-end company sentiment accuracy.
