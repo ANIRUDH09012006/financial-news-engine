@@ -54,3 +54,27 @@ HF_HUB_OFFLINE=1 LANGCHAIN_TRACING_V2=false python -m src.rag_benchmark \
 ```
 
 The chain gets its two candidate excerpts from FAISS and gives them to local FLAN, preserving candidate source IDs separately. Evaluation samples 30 author-labeled questions and builds an evidence pool from answer evidence for all selected questions plus evidence from 40 distractor records. Reference answers are used only in scoring. This is an evidence-excerpt protocol and normalization-based exact/token matching—not the original full-filing FinanceBench setup or human semantic grading. Data and models stay local.
+
+## Exploratory adjusted-close study
+
+The FNSPID authors include adjusted-close CSV members in their noncommercial
+price archive. This script fetches only the requested members over bounded
+HTTP ranges and records their digests. Exchange Calendars supplies the XNYS
+session schedule, including holidays and early closes. The replay uses five
+liquid US equities and the publisher's ticker hints.
+
+```bash
+python -m pip install exchange-calendars==4.11.1 requests
+python scripts/fnspid_price_inputs.py outputs/stock-inputs AAL AAPL ABBV ABT ADBE
+python -m src.price_study outputs/runs/RUN/articles.sqlite outputs/stock-inputs/calendar.csv outputs/stock-inputs/prices.csv --source-ticker-hints --ticker AAL --ticker AAPL --ticker ABBV --ticker ABT --ticker ADBE
+```
+
+Use the SQLite run from `src.benchmark`. Without the hints option the study
+uses stored entity associations. Treat upstream ticker hints as source
+metadata. The return is measured from the previous adjusted close to the
+first scheduled close after publication. The measure can include intraday
+movement before the story. Close-time and holiday handling, duplicate
+articles, timestamp precision and repeated issuers all affect this analysis.
+The exploratory bootstrap resamples session dates and keeps all observed
+issuers within a sampled session together. Serial dependence may affect the
+interval.

@@ -57,3 +57,23 @@ Macro F1 improved by 13.24 percentage points. Comparisons and splits are fixed; 
 Evaluated 30 fixed FinanceBench questions using a reduced pool of 221 evidence excerpts, MiniLM/FAISS top-2 search and FLAN-T5-small on CPU. Top-2 contained a labeled evidence chunk for 76.67% of questions. Retrieval-augmented generation achieved **0.00% normalized answer exact match** and 5.40% mean token F1 versus 0.00% exact match and 7.71% token F1 without context. Two protocols completed together in 44.92 s including local initialization and indexing. These strict automatic scores are not human semantic grading; candidate evidence IDs are not verified citations of individual model claims. This is an evidence-excerpt pool, not complete source filings. No live trading, profitability or stock prediction claim.
 
 The small generator failed to reproduce any benchmark answer exactly and did not improve token F1. Treat the implementation as a tested RAG baseline, not a reliable financial assistant.
+
+## Cloud CV replay
+
+The same FNSPID prefix scanned 107,968 rows, skipped 27,968 duplicates and
+stored 80,000 predictions with zero foreign-key violations and 5,658
+truncated bodies. Classical corpus enrichment took 174.21 seconds on this
+host. The prior 103.96 seconds was measured separately.
+
+On the fixed, independently labeled 1,200-headline SEntFiN set, the untuned
+CPU FinBERT again reached 71.40% macro precision and 70.58% accuracy. This
+replay used Torch 2.6.0 CPU, Transformers 4.51.3 and scikit-learn 1.5.2.
+FiQA MiniLM and FAISS reproduced 78.75% Recall@10, 0.7736 MRR@10 and
+0.7105 nDCG@10 on the same 100-query, 2,777-document reduced pool.
+
+The exploratory adjusted-close study matched 25,905 FNSPID ticker-hinted
+article links across AAL, AAPL, ABBV, ABT and ADBE. It aggregated 7,699
+issuer-session observations over 2,825 session dates. Pearson r was 0.0279,
+with a session-bootstrap interval of [0.0090, 0.0477]. The five-ticker
+sample, score encoding and close-to-close timing limit interpretation.
+See ADVANCED_REPRODUCTION.md for the data and replay command.
