@@ -93,3 +93,10 @@ and FLAN-T5 experiment. Annotated evidence was present in the first two
 chunks for 23 of 30 questions. Strict exact-match was 0/30 with and without
 retrieval. Retrieval remains independently useful to surface provenance,
 while answer generation requires further evaluation and improvement.
+
+The combined predicted-span and TF-IDF polarity replay matched 253 exact
+(offset, polarity) triples out of 407 gold mentions and 546 predictions,
+for 53.10% micro F1. This evaluation feeds predicted spans into the
+classifier. The public labels cover financial entity mentions and do
+not identify canonical company IDs. A separately labeled company-resolution
+benchmark is still needed.

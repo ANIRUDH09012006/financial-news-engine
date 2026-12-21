@@ -76,8 +76,12 @@ def exact_metrics(gold, pred):
             "correct":tp,"gold":len(gold),"predicted":len(pred)}
 
 
+def target_context(text, start, end):
+    return text[start:end] + ": " + text[max(0, start - 160):end + 160]
+
+
 def targets(rows):
-    return [(text[a:b] + ": " + text[max(0,a-160):b+160], label)
+    return [(target_context(text, a, b), label)
             for text, spans in rows for a,b,label in spans]
 
 
@@ -156,9 +160,15 @@ def run(path, finbert=None, checkpoint=None, threads=2, max_train=320, epochs=1)
         from sklearn.feature_extraction.text import TfidfVectorizer
         model=make_pipeline(TfidfVectorizer(ngram_range=(1,2),min_df=2),LogisticRegression(class_weight="balanced",max_iter=250))
         model.fit([t for t,_ in tr],[y for _,y in tr])
+        predicted_spans = sorted(pred)
+        contexts = [target_context(test[i][0], a, b) for i, a, b in predicted_spans]
+        predicted_labels = model.predict(contexts) if contexts else []
+        predicted_mentions = {(*span, str(label)) for span, label in zip(predicted_spans, predicted_labels)}
+        labeled_gold = {(i, a, b, label) for i, (_, spans) in enumerate(test) for a, b, label in spans}
         pred=model.predict([t for t,_ in te])
         result={"source_sha256":digest(path),"seed":42,"train_paragraphs":len(train),"test_paragraphs":len(test),
-                "exact_span_ner":ner_score,"target_tfidf_known_gold_span":classification([y for _,y in te],pred)}
+                "exact_span_ner":ner_score,"target_tfidf_known_gold_span":classification([y for _,y in te],pred),
+                "predicted_span_and_polarity":exact_metrics(labeled_gold, predicted_mentions)}
         if finbert:
             result["target_finbert_known_gold_span"]=compare_finbert(tr,te,finbert,checkpoint,threads,max_train,epochs)
     return result
