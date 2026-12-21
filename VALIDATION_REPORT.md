@@ -77,3 +77,19 @@ issuer-session observations over 2,825 session dates. Pearson r was 0.0279,
 with a session-bootstrap interval of [0.0090, 0.0477]. The five-ticker
 sample, score encoding and close-to-close timing limit interpretation.
 See ADVANCED_REPRODUCTION.md for the data and replay command.
+
+### Advanced replays
+
+The fixed FinEntity split reproduced 349 exact spans from 546 predictions
+against 407 gold spans (73.24% F1). Repeating the two-epoch CPU FinBERT
+experiment yielded 81.16% macro F1 with gold target spans. The original
+80.44% came from the earlier environment. Gold-span scores remain separate
+from end-to-end company sentiment accuracy.
+
+MultiFin trained on 1,527 non-overlapping English headlines and evaluated
+386 independently labeled headlines. The supervised topic classifier reached
+80.05% accuracy. FinanceBench repeated the reduced 30-question LangChain
+and FLAN-T5 experiment. Annotated evidence was present in the first two
+chunks for 23 of 30 questions. Strict exact-match was 0/30 with and without
+retrieval. Retrieval remains independently useful to surface provenance,
+while answer generation requires further evaluation and improvement.
