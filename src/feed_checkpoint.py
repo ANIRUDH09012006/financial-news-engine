@@ -1,18 +1,25 @@
 """Save one authorized provider page and its cursor in the same transaction."""
 from collections import Counter
 from contextlib import closing
+from datetime import datetime, timezone
+from hashlib import sha256
 import sqlite3
 
 from .incremental import NEWS_SCHEMA, insert_record
+from .provider_retry import ProviderHTTPError, bounded_page_call
 
 CHECKPOINT_SCHEMA = """
 CREATE TABLE IF NOT EXISTS feed_checkpoint(
     feed TEXT PRIMARY KEY, cursor TEXT, complete INTEGER NOT NULL
 )
 """
+ERROR_SCHEMA = """CREATE TABLE IF NOT EXISTS feed_errors(
+    feed TEXT NOT NULL, cursor_sha256 TEXT, status INTEGER NOT NULL,
+    kind TEXT NOT NULL, observed_at TEXT NOT NULL
+)"""
 
 
-def poll_pages(database, feed, get_page, *, page_limit=10):
+def poll_pages(database, feed, get_page, *, page_limit=10, sleep=None):
     """Run a bounded batch using get_page(cursor) → (list of rows, next cursor).
 
     The caller supplies an authorized fetch adapter with its own credentials
@@ -24,6 +31,7 @@ def poll_pages(database, feed, get_page, *, page_limit=10):
     with closing(sqlite3.connect(database)) as db:
         db.execute(NEWS_SCHEMA)
         db.execute(CHECKPOINT_SCHEMA)
+        db.execute(ERROR_SCHEMA)
 
         def checkpoint():
             return db.execute('SELECT cursor, complete FROM feed_checkpoint WHERE feed=?', (feed,)).fetchone()
@@ -34,7 +42,17 @@ def poll_pages(database, feed, get_page, *, page_limit=10):
             cursor, complete = state or (None, 0)
             if complete:
                 break
-            rows, next_cursor = get_page(cursor)
+            try:
+                page, retries = bounded_page_call(get_page, cursor, **({'sleep':sleep} if sleep else {}))
+            except ProviderHTTPError as error:
+                kind = 'retries_exhausted' if error.status == 429 or error.status >= 500 else 'permanent'
+                with db:
+                    db.execute('INSERT INTO feed_errors VALUES (?,?,?,?,?)',
+                               (feed, sha256(cursor.encode()).hexdigest() if cursor else None,
+                                error.status, kind, datetime.now(timezone.utc).isoformat()))
+                raise
+            rows, next_cursor = page
+            totals['retries'] += retries
             seen.add(cursor)
             if not isinstance(rows, list) or len(rows) > 5000:
                 raise ValueError('Unexpected provider page size')

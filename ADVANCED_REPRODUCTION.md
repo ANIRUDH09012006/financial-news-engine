@@ -85,6 +85,10 @@ Use `src.feed_checkpoint.poll_pages` with an approved provider's adapter.
 It stores accepted rows and the next cursor together. A failed page leaves
 the previous cursor in place and can be retried on the next run. Completed
 cursors are never fetched again. The page callback owns provider
-authentication and rate-limit behavior. The test simulates a failure after
-a partial write, restarts from the last committed page and checks replay.
-No remote scheduler is required for this fixture.
+authentication, transport timeouts and permitted source usage. It may raise
+`ProviderHTTPError(status, retry_after)` from `src.provider_retry`; the
+poller retries 429 and 5xx up to three attempts, honoring bounded
+`Retry-After`, and records terminal error metadata without a response body.
+Fixture tests simulate failure before commit, failure after commit, rate
+limiting and permanent provider errors. No remote scheduler is required
+for these fixtures.

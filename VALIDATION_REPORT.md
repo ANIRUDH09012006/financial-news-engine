@@ -123,5 +123,14 @@ page write before commit and separately fail the next fetch after a page
 has committed. The first case rolls back both rows and cursor. The second
 case resumes from the committed cursor, counts a repeated article as a
 duplicate, and stops fetching after completion. These are local failure
-simulations; a provider-authorized live schedule, Retry-After handling and
-permanent-error accounting remain to be implemented and observed.
+simulations; a provider-authorized live schedule remains unobserved.
+
+The provider-facing callback contract now supports `ProviderHTTPError`
+with a status and optional `Retry-After`. A bounded wrapper retries HTTP
+429 and 5xx at most three times, caps requested delay at 60 seconds and
+records terminal status, error kind and a hashed cursor without storing
+provider URLs, response bodies or credentials. Fixture tests covered a
+successful 429 retry, an immediate 403 failure and exhausted 503 attempts.
+These tests injected sleep instead of waiting; they do not establish a
+working feed connection or scheduler. A provider-authorized live schedule
+and actual HTTP adapter still require an approved source.
