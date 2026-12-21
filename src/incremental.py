@@ -12,6 +12,11 @@ from urllib.parse import urlsplit,urlunsplit
 from .ingest import article_id,normalize
 from .topics import classify_topic
 
+NEWS_SCHEMA = """CREATE TABLE IF NOT EXISTS incremental_news(
+    id TEXT PRIMARY KEY, title TEXT NOT NULL, title_key TEXT UNIQUE NOT NULL,
+    body TEXT NOT NULL, url TEXT UNIQUE, published_at TEXT NOT NULL, topic TEXT NOT NULL
+)"""
+
 
 def url_key(value):
     if not value:
@@ -20,6 +25,25 @@ def url_key(value):
     if parts.scheme.lower() not in ("http","https") or not parts.netloc:
         raise ValueError("Expected HTTP(S) source URL")
     return urlunsplit((parts.scheme.lower(),parts.netloc.lower(),parts.path.rstrip("/"),parts.query,""))
+
+def insert_record(db, row):
+    fields = ('title', 'Article_title', 'url', 'Url', 'published_at', 'Date', 'body', 'Article')
+    if any(row.get(key) is not None and not isinstance(row[key], str) for key in fields):
+        raise ValueError("Article text fields must be strings")
+    title = normalize(row.get("title") or row.get("Article_title"))
+    if not title:
+        raise ValueError("Missing title")
+    url = url_key(normalize(row.get("url") or row.get("Url")))
+    stamp = datetime.fromisoformat(
+        normalize(row.get("published_at") or row.get("Date")).replace(" UTC", "+00:00"))
+    if stamp.tzinfo is None:
+        stamp = stamp.replace(tzinfo=timezone.utc)
+    stamp = stamp.astimezone(timezone.utc).isoformat()
+    body = normalize(row.get("body") or row.get("Article"))[:8000]
+    topic, _ = classify_topic(title + " " + body)
+    result = db.execute("INSERT INTO incremental_news VALUES (?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
+                        (article_id(title, body), title, title.casefold(), body, url, stamp, topic))
+    return "appended" if result.rowcount else "duplicates"
 
 
 def ingest(source:Path,database:Path,limit:int|None=None):
@@ -30,10 +54,7 @@ def ingest(source:Path,database:Path,limit:int|None=None):
     connection=sqlite3.connect(database)
     try:
         with connection, source.open(encoding="utf-8-sig",newline="") as handle:
-            connection.execute("""CREATE TABLE IF NOT EXISTS incremental_news(
-                id TEXT PRIMARY KEY, title TEXT NOT NULL, title_key TEXT UNIQUE NOT NULL,
-                body TEXT NOT NULL, url TEXT UNIQUE, published_at TEXT NOT NULL, topic TEXT NOT NULL
-            )""")
+            connection.execute(NEWS_SCHEMA)
             reader=csv.DictReader(handle)
             headers=reader.fieldnames or []
             if not ({"title","published_at"}<=set(headers) or {"Article_title","Date"}<=set(headers)):
@@ -42,23 +63,13 @@ def ingest(source:Path,database:Path,limit:int|None=None):
                 if limit is not None and counters["read"] >= limit:
                     break
                 counters["read"]+=1
-                title=normalize(row.get("title") or row.get("Article_title"))
+                if any(row.get(k) is None for k in headers):
+                    counters["rejected"]+=1
+                    continue
                 try:
-                    url=url_key(normalize(row.get("url") or row.get("Url")))
-                    stamp=datetime.fromisoformat(normalize(row.get("published_at") or row.get("Date")).replace(" UTC","+00:00"))
-                    if stamp.tzinfo is None: stamp=stamp.replace(tzinfo=timezone.utc)
-                    stamp=stamp.astimezone(timezone.utc).isoformat()
+                    counters[insert_record(connection, row)]+=1
                 except ValueError:
                     counters["rejected"]+=1
-                    continue
-                if not title or any(row.get(k) is None for k in headers):
-                    counters["rejected"]+=1
-                    continue
-                body=normalize(row.get("body") or row.get("Article"))[:8000]
-                topic,_=classify_topic(title+" "+body)
-                cursor=connection.execute("""INSERT INTO incremental_news VALUES (?,?,?,?,?,?,?)
-                  ON CONFLICT DO NOTHING""",(article_id(title,body),title,title.casefold(),body,url,stamp,topic))
-                counters["appended" if cursor.rowcount else "duplicates"]+=1
                 if limit is not None and counters["read"]>=limit:
                     break
             stored=connection.execute("SELECT count(*) FROM incremental_news").fetchone()[0]

@@ -78,3 +78,13 @@ articles, timestamp precision and repeated issuers all affect this analysis.
 The exploratory bootstrap resamples session dates and keeps all observed
 issuers within a sampled session together. Serial dependence may affect the
 interval.
+
+## Provider cursor recovery
+
+Use `src.feed_checkpoint.poll_pages` with an approved provider's adapter.
+It stores accepted rows and the next cursor together. A failed page leaves
+the previous cursor in place and can be retried on the next run. Completed
+cursors are never fetched again. The page callback owns provider
+authentication and rate-limit behavior. The test simulates a failure after
+a partial write, restarts from the last committed page and checks replay.
+No remote scheduler is required for this fixture.
