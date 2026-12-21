@@ -114,3 +114,14 @@ for 53.10% micro F1. This evaluation feeds predicted spans into the
 classifier. The public labels cover financial entity mentions and do
 not identify canonical company IDs. A separately labeled company-resolution
 benchmark is still needed.
+
+### Transactional feed restart cases
+
+The caller-owned provider adapter stores each page's deduplicated articles
+and next cursor in one SQLite transaction. Fixture tests now interrupt a
+page write before commit and separately fail the next fetch after a page
+has committed. The first case rolls back both rows and cursor. The second
+case resumes from the committed cursor, counts a repeated article as a
+duplicate, and stops fetching after completion. These are local failure
+simulations; a provider-authorized live schedule, Retry-After handling and
+permanent-error accounting remain to be implemented and observed.

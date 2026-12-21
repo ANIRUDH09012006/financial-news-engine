@@ -32,3 +32,32 @@ def test_interrupted_page_resumes_from_last_committed_checkpoint(tmp_path):
     assert recovered['appended'] == 2 and recovered['complete']
     replay = poll_pages(database, 'fixture', lambda cursor: pytest.fail('completed cursor was fetched'))
     assert replay['appended'] == 0
+
+
+def test_failure_after_page_commit_resumes_without_duplicate_rows(tmp_path):
+    database = tmp_path/'feed.sqlite'
+    first, second = article('First quarterly results'), article('Second quarterly results')
+    calls = []
+
+    def interrupted(cursor):
+        calls.append(cursor)
+        if cursor is None:
+            return [first], 'page2'
+        raise RuntimeError('fetch failed after previous page committed')
+
+    with pytest.raises(RuntimeError):
+        poll_pages(database, 'fixture', interrupted, page_limit=2)
+    assert calls == [None, 'page2']
+    with sqlite3.connect(database) as db:
+        assert db.execute('SELECT title FROM incremental_news').fetchall() == [('First quarterly results',)]
+        assert db.execute('SELECT cursor,complete FROM feed_checkpoint').fetchone() == ('page2', 0)
+
+    def recovered(cursor):
+        assert cursor == 'page2'
+        return [first, second], None
+
+    result = poll_pages(database, 'fixture', recovered)
+    assert result['appended'] == 1 and result['duplicates'] == 1 and result['complete']
+    with sqlite3.connect(database) as db:
+        assert db.execute('SELECT count(*) FROM incremental_news').fetchone() == (2,)
+    assert poll_pages(database, 'fixture', lambda _: pytest.fail('completed feed refetched'))['pages'] == 0
