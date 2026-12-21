@@ -29,6 +29,23 @@ def chunks(text, size=110):
         if start+size>=len(words): break
 
 
+def validate_citations(answer, hits):
+    """Allow only retrieved, numbered evidence references in generated answers.
+
+    This checks reference existence, not whether the passage supports a claim.
+    """
+    raw = answer.strip()
+    if raw.casefold() == 'insufficient evidence':
+        return {'answer': raw, 'cited_sources': [], 'citation_status': 'abstained'}
+    references = re.findall(r'\[([^\]]+)\]', raw)
+    if not references or any(not ref.isascii() or not ref.isdigit() or
+                             int(ref) < 1 or int(ref) > len(hits) for ref in references):
+        return {'answer': 'insufficient evidence', 'cited_sources': [],
+                'citation_status': 'rejected_missing_or_invalid_reference'}
+    cited = list(dict.fromkeys(hits[int(ref)-1]['id'] for ref in references))
+    return {'answer': raw, 'cited_sources': cited, 'citation_status': 'referenced_retrieved_evidence'}
+
+
 class LocalGenerator:
     def __init__(self,path):
         import torch
@@ -39,13 +56,14 @@ class LocalGenerator:
 
     def __call__(self,question,hits):
         context="\n".join(f"[{i+1}] {hit['text']}" for i,hit in enumerate(hits))
-        prompt=f"Answer the financial question concisely. Keep reported currency, scale, and units.\nQuestion: {question}\n"
+        prompt=f"Answer the financial question concisely. Keep reported currency, scale, and units. Cite each factual claim with its numbered evidence excerpt, such as [1].\nQuestion: {question}\n"
         if context:
             prompt+=f"Evidence excerpts:\n{context}\nUse only the evidence; say 'insufficient evidence' when missing.\n"
         x=self.tokenizer(prompt+"Answer:",return_tensors="pt",truncation=True,max_length=512)
         with self.torch.inference_mode():
             ids=self.model.generate(**x,max_new_tokens=48,do_sample=False)
-        return {"answer":self.tokenizer.decode(ids[0],skip_special_tokens=True),
+        answer=self.tokenizer.decode(ids[0],skip_special_tokens=True)
+        return {**validate_citations(answer,hits),
                 "candidate_sources":[x["id"] for x in hits]}
 
 
@@ -77,17 +95,20 @@ def evaluate(source,embed_model,qa_model,n=30):
     generator=LocalGenerator(qa_model)
     chain=build_chain(search,generator)
     scores={"no_context":[],"rag":[]}
+    citation_status=Counter()
     hits=0
     for row in selected:
         q,ref=row["question"],row["answer"]
         result=chain.invoke(q)
         control=generator(q,[])
+        citation_status[result['citation_status']]+=1
         hits+=bool(set(result["candidate_sources"])&relevance[row["financebench_id"]])
         scores["rag"].append(answer_scores(ref,result["answer"]))
         scores["no_context"].append(answer_scores(ref,control["answer"]))
     return {"source_sha256":digest(source),"seed":42,"questions":len(selected),"evidence_chunks":len(docs),
             "top2_annotated_evidence_hit_rate":hits/len(selected),"combined_seconds":time.perf_counter()-start,
-            "protocol":"reduced evidence-excerpt corpus; normalized exact answer match and token F1, no human correctness claims",
+            "citation_status_counts":dict(citation_status),
+            "protocol":"reduced evidence-excerpt corpus; normalized exact answer match and token F1, existence-only citation checks, no human correctness claims",
             "scores":{k:dict(zip(("exact_match","token_f1"),[sum(s[i] for s in v)/len(v) for i in range(2)])) for k,v in scores.items()}}
 
 

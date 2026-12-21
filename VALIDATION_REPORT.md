@@ -58,6 +58,17 @@ Evaluated 30 fixed FinanceBench questions using a reduced pool of 221 evidence e
 
 The small generator failed to reproduce any benchmark answer exactly and did not improve token F1. Treat the implementation as a tested RAG baseline, not a reliable financial assistant.
 
+The citation gate now accepts only numbered references to chunks actually
+returned for the question. Missing, malformed or out-of-range references
+produce an `insufficient evidence` abstention, while the retrieval candidate
+IDs remain separately visible. Two focused tests cover valid repeated and
+invalid references. The full local suite passed 14 tests with two optional
+integration tests skipped because LangChain was absent from that temporary
+environment. The changed prompt and gate have not yet been replayed with
+the removed local FLAN weights. Citation existence alone does not establish
+that a passage supports an individual claim; the earlier 30-question scores
+remain the last measured generator results.
+
 ## Cloud CV replay
 
 The same FNSPID prefix scanned 107,968 rows, skipped 27,968 duplicates and
