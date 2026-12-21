@@ -63,8 +63,11 @@ returned for the question. Missing, malformed or out-of-range references
 produce an `insufficient evidence` abstention, while the retrieval candidate
 IDs remain separately visible. Two focused tests cover valid repeated and
 invalid references. The full local suite passed 14 tests with two optional
-integration tests skipped because LangChain was absent from that temporary
-environment. The changed prompt and gate have not yet been replayed with
+integration tests skipped because LangChain and FAISS were absent from that
+temporary environment. A
+[clean GitHub Actions run](https://github.com/ANIRUDH09012006/financial-news-engine/actions/runs/50927200050)
+installed both optional dependencies and passed all 16 tests. The changed
+prompt and gate have not yet been replayed with
 the removed local FLAN weights. Citation existence alone does not establish
 that a passage supports an individual claim; the earlier 30-question scores
 remain the last measured generator results.
