@@ -19,3 +19,5 @@
 | Local LangChain FLAN generation | PASS (execution and measured evaluation) | Independent 30-question FinanceBench evidence-pool comparison |
 
 Fresh Windows verification (Python 3.12.10): `.venv/Scripts/python.exe -m pytest -q` -> 18 passed, 2 skipped. Remaining company-ID labeling, live provider, and larger filing-corpus work remains externally dependent.
+
+Backlog implementation: `src/company_eval.py` now preserves predicted Unicode offsets, resolves only unique aliases, keeps ambiguous/unknown companies unresolved, and scores exact document/span/company/polarity tuples. Focused tests: 5 passed, 2 skipped. Full suite: 20 passed, 2 skipped.
