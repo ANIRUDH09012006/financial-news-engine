@@ -17,3 +17,5 @@
 | Public BEIR FiQA semantic retrieval | PASS | 100 held-out questions, 2,777 candidate documents |
 | CPU FinBERT target-sentiment adaptation | PASS | Two epochs; fixed comparison on 407 held-out FinEntity mentions |
 | Local LangChain FLAN generation | PASS (execution and measured evaluation) | Independent 30-question FinanceBench evidence-pool comparison |
+
+Fresh Windows verification (Python 3.12.10): `.venv/Scripts/python.exe -m pytest -q` -> 18 passed, 2 skipped. Remaining company-ID labeling, live provider, and larger filing-corpus work remains externally dependent.
