@@ -11,14 +11,20 @@ def replay(csv_path: Path, api_key: str, fetcher=fetch_daily_prices) -> dict:
     for row in rows:
         row["sentiment"] = local_lexicon_sentiment(row["title"] + " " + row["body"])
     prices, fetched, failed = [], 0, 0
+    errors = Counter()
     for ticker in sorted({row["ticker_hint"] for row in rows}):
         try:
             prices.extend(fetcher(ticker + ".BSE", api_key))
             fetched += 1
-        except Exception:
+        except Exception as exc:
             failed += 1
+            message = str(exc).casefold()
+            errors["rate_limited"] += int("spreading out" in message or "call frequency" in message)
+            errors["invalid_or_unavailable_symbol"] += int("invalid api call" in message or "no daily price series" in message)
+            if not ("spreading out" in message or "call frequency" in message or "invalid api call" in message or "no daily price series" in message):
+                errors["other"] += 1
     returns = announcement_returns(rows, prices)
     return {"ingestion": ingestion, "sentiment_counts": dict(Counter(row["sentiment"] for row in rows)),
-            "price_symbols_fetched": fetched, "price_symbols_failed": failed,
+            "price_symbols_fetched": fetched, "price_symbols_failed": failed, "provider_error_categories": dict(errors),
             "matched_returns": len(returns),
             "return_mean": sum(row["return"] for row in returns) / len(returns) if returns else None}
