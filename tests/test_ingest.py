@@ -1,4 +1,5 @@
 from src.ingest import article_id, ingest_csv, ingest_nse_announcements
+from src.alpha_vantage import announcement_returns, fetch_daily_prices
 def test_ingest_deduplicates_and_truncates(tmp_path):
     p=tmp_path/'news.csv'; p.write_text('title,body\n"AAPL earnings",profit\n"AAPL earnings",profit\n"B",123456789\n')
     rows, stats=ingest_csv(p, 3)
@@ -14,3 +15,15 @@ def test_ingest_nse_announcements_maps_auditable_fields(tmp_path):
     assert rows[0]['ticker_hint'] == 'ABC'
     assert rows[0]['source'] == 'NSE corporate announcement'
     assert rows[0]['url'].endswith('.pdf')
+
+def test_alpha_vantage_rejects_missing_credentials():
+    import pytest
+    with pytest.raises(ValueError):
+        fetch_daily_prices('', 'key')
+
+def test_announcement_returns_uses_next_available_session():
+    rows = [{'article_id': 'a', 'ticker_hint': 'ABC', 'published_at': '23-Dec-2026 10:00:00', 'sentiment': 'positive'}]
+    prices = [{'ticker': 'ABC', 'session_date': '2026-12-22', 'adjusted_close': 100},
+              {'ticker': 'ABC', 'session_date': '2026-12-24', 'adjusted_close': 110}]
+    result = announcement_returns(rows, prices)
+    assert result[0]['after'] == '2026-12-24' and result[0]['return'] == 0.1
