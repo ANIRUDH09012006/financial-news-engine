@@ -21,3 +21,5 @@
 Fresh Windows verification (Python 3.12.10): `.venv/Scripts/python.exe -m pytest -q` -> 18 passed, 2 skipped. Remaining company-ID labeling, live provider, and larger filing-corpus work remains externally dependent.
 
 Backlog implementation: `src/company_eval.py` now preserves predicted Unicode offsets, resolves only unique aliases, keeps ambiguous/unknown companies unresolved, and scores exact document/span/company/polarity tuples. Focused tests: 5 passed, 2 skipped. Full suite: 20 passed, 2 skipped.
+
+NSE announcement adapter: `src/ingest.py::ingest_nse_announcements` maps the public NSE corporate-announcement CSV schema to auditable article records with symbol, company, timestamp, details, and attachment URL. Replay of the supplied 23-Dec-2026 export: 20 accepted, 0 rejected, 0 duplicates, 19 unique symbols. The raw CSV remains outside Git. Verification: `.venv\\Scripts\\python.exe -m pytest -q` -> 21 passed, 2 skipped.
