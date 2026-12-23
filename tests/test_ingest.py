@@ -26,4 +26,4 @@ def test_announcement_returns_uses_next_available_session():
     prices = [{'ticker': 'ABC', 'session_date': '2026-12-22', 'adjusted_close': 100},
               {'ticker': 'ABC', 'session_date': '2026-12-24', 'adjusted_close': 110}]
     result = announcement_returns(rows, prices)
-    assert result[0]['after'] == '2026-12-24' and result[0]['return'] == 0.1
+    assert result[0]['after'] == '2026-12-24' and result[0]['return'] == pytest.approx(0.1)
