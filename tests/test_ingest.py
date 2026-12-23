@@ -1,3 +1,4 @@
+import pytest
 from src.ingest import article_id, ingest_csv, ingest_nse_announcements
 from src.alpha_vantage import announcement_returns, fetch_daily_prices
 def test_ingest_deduplicates_and_truncates(tmp_path):
@@ -17,7 +18,6 @@ def test_ingest_nse_announcements_maps_auditable_fields(tmp_path):
     assert rows[0]['url'].endswith('.pdf')
 
 def test_alpha_vantage_rejects_missing_credentials():
-    import pytest
     with pytest.raises(ValueError):
         fetch_daily_prices('', 'key')
 
