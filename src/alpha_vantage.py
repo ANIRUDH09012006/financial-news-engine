@@ -31,7 +31,8 @@ def announcement_returns(announcements: list[dict], prices: list[dict]) -> list[
     """Join local announcement sentiment to the next available close-to-close return."""
     by_ticker = {}
     for quote in prices:
-        by_ticker.setdefault(quote["ticker"].upper(), {})[quote["session_date"]] = quote["adjusted_close"]
+        ticker = quote["ticker"].upper().split(".", 1)[0]
+        by_ticker.setdefault(ticker, {})[quote["session_date"]] = quote["adjusted_close"]
     output = []
     for row in announcements:
         ticker = row.get("ticker_hint", "").upper()

@@ -37,9 +37,10 @@ def test_indian_replay_uses_local_sentiment_and_isolates_provider_errors(tmp_pat
     def fake_fetch(symbol, key):
         if symbol.startswith('BAD'):
             raise RuntimeError('provider failure')
-        return [{'ticker': 'ABC', 'session_date': '2026-12-22', 'adjusted_close': 100},
-                {'ticker': 'ABC', 'session_date': '2026-12-24', 'adjusted_close': 110}]
+        return [{'ticker': 'ABC.BSE', 'session_date': '2026-12-22', 'adjusted_close': 100},
+                {'ticker': 'ABC.BSE', 'session_date': '2026-12-24', 'adjusted_close': 110}]
     result = replay(p, 'secret', fake_fetch)
     assert result['sentiment_counts'] == {'positive': 1, 'negative': 1}
+    assert result['entity_linked'] == 0
     assert result['price_symbols_fetched'] == 1 and result['price_symbols_failed'] == 1
     assert result['matched_returns'] == 1
